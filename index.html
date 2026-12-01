@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekomendasi Wisata Jawa Timur</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--ink:#12263A;--mist:#EDF2F5;--card:#fff;--lagoon:#1B8A8F;--ember:#E4572E;--line:#D5DEE4;--mute:#5B6E7C}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--mist);color:var(--ink)}
+.app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#DCE6EC;padding:22px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:19px;line-height:1.25;margin:0 0 4px;color:#fff;font-weight:800}
+aside p{margin:0 0 18px;color:#9DB2C0;font-size:13px}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 5px}
+input,select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #33506A;background:#1B3650;color:#fff;font:inherit}
+input[type=range]{padding:0;accent-color:var(--lagoon)}
+.row{display:flex;justify-content:space-between;font-size:12px;color:#9DB2C0}
+button{font:inherit;cursor:pointer}
+.btn{margin-top:18px;width:100%;padding:9px;border:0;border-radius:8px;background:#33506A;color:#fff;font-weight:700}
+main{padding:24px 28px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.kpi b{display:block;font-size:26px;font-weight:800}.kpi span{font-size:13px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin:12px 0 22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:14px}.panel canvas{max-height:230px}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.head h2{margin:0;font-size:20px}.head small{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s}
+.card:hover,.card:focus-visible{box-shadow:0 6px 18px rgba(18,38,58,.16);outline:none}
+.ph{height:150px;background:linear-gradient(135deg,var(--lagoon),var(--ink));position:relative;display:grid;place-items:center;color:#ffffff99;font-size:13px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rank{position:absolute;top:8px;left:8px;background:var(--ink);color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;z-index:1}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.body h4{margin:0;font-size:15px;line-height:1.3}.meta{font-size:12.5px;color:var(--mute)}
+.stat{display:flex;gap:10px;align-items:center;font-size:13px;margin-top:auto;padding-top:6px}
+.star{color:var(--ember);font-weight:800}
+.bar{height:6px;border-radius:3px;background:var(--mist);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--lagoon)}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:20px;background:var(--mist);color:var(--ink);font-weight:500}
+.warn{background:#FCE9C8}
+.more{display:block;margin:18px auto;padding:9px 22px;border:1px solid var(--ink);border-radius:8px;background:none;font-weight:700}
+dialog{border:0;border-radius:14px;padding:0;width:min(780px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(18,38,58,.6)}
+.dh{height:300px;background:var(--ink);position:relative}.dh img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:flex;gap:6px;padding:8px 20px 0;overflow-x:auto}.thumbs img{height:56px;border-radius:6px;cursor:pointer;opacity:.7}.thumbs img:hover{opacity:1}
+.db{padding:14px 22px 22px}.db h2{margin:0 0 4px}
+.x{position:absolute;top:10px;right:10px;border:0;background:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;z-index:2}
+.sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+.sim div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer}
+a{color:var(--lagoon);font-weight:700}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.kpis{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Rekomendasi Wisata Jawa Timur</h1>
+  <p>Atur preferensi, daftar akan diurutkan ulang otomatis.</p>
+  <label for="q">Cari nama wisata</label><input id="q" placeholder="mis. pantai, air terjun, candi">
+  <label for="kab">Kabupaten / Kota</label><select id="kab"></select>
+  <label for="cat">Kategori</label><select id="cat"></select>
+  <label for="minR">Rating minimal: <span id="vR">0</span></label><input id="minR" type="range" min="0" max="4.8" step="0.1" value="0">
+  <label for="minU">Ulasan minimal: <span id="vU">0</span></label><input id="minU" type="range" min="0" max="20000" step="500" value="0">
+  <label for="wR">Bobot kualitas (rating) : <span id="vW">60</span>%</label>
+  <input id="wR" type="range" min="0" max="100" step="5" value="60">
+  <div class="row"><span>Populer</span><span>Berkualitas</span></div>
+  <button class="btn" id="reset">Atur ulang</button>
+</aside>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <div class="charts">
+    <div class="panel"><h3>Komposisi kategori (hasil filter)</h3><canvas id="c1"></canvas></div>
+    <div class="panel"><h3>10 kabupaten/kota dengan rating rata-rata tertinggi (min. 3 wisata)</h3><canvas id="c2"></canvas></div>
+  </div>
+  <div class="head"><h2>Rekomendasi untuk Anda</h2><small id="count"></small></div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more">Muat lebih banyak</button>
+</main>
+</div>
+<dialog id="dlg"></dialog>
+<script src="data.js"></script>
+<script>
+/* ============ 1. PRA-PROSES ============ */
+const DATA = WISATA.filter(d => !d.dup);                       // buang duplikat
+const rated = DATA.filter(d => d.rt != null);
+const C = rated.reduce((s, d) => s + d.rt, 0) / rated.length;   // rata-rata rating global
+const M = [...DATA.map(d => d.u || 0)].sort((a, b) => a - b)[Math.floor(DATA.length * 0.5)]; // median ulasan
+DATA.forEach(d => {
+  const v = d.u || 0, R = d.rt ?? C;
+  d.bayes = (v / (v + M)) * R + (M / (v + M)) * C;               // rating tertimbang (Bayesian average)
+  d.pop = Math.log1p(v);                                        // popularitas (log supaya tidak didominasi outlier)
+});
+const norm = k => { const a = DATA.map(d => d[k]), lo = Math.min(...a), hi = Math.max(...a); DATA.forEach(d => d[k + 'N'] = (d[k] - lo) / (hi - lo)); };
+norm('bayes'); norm('pop');
+
+/* ============ 2. MESIN REKOMENDASI ============ */
+// (a) Skor preferensi: w*kualitas + (1-w)*popularitas, setelah filter pengguna
+function score(d, w) { return w * d.bayesN + (1 - w) * d.popN; }
+
+// (b) Content-based: kemiripan antar wisata (nama TF-IDF + kategori + kabupaten + rating/ulasan)
+const STOP = new Set(['wisata', 'kab', 'kota', 'dan', 'di', 'the']);
+const tok = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(t => t.length > 2 && !STOP.has(t));
+const df = {}; DATA.forEach(d => { d.t = tok(d.n); new Set(d.t).forEach(t => df[t] = (df[t] || 0) + 1); });
+DATA.forEach(d => {
+  d.vec = {}; d.t.forEach(t => d.vec[t] = (d.vec[t] || 0) + Math.log(DATA.length / df[t]));
+  d.len = Math.sqrt(Object.values(d.vec).reduce((s, x) => s + x * x, 0)) || 1;
+});
+function similar(a, n = 6) {
+  return DATA.filter(b => b.id !== a.id).map(b => {
+    let dot = 0; for (const t in a.vec) if (b.vec[t]) dot += a.vec[t] * b.vec[t];
+    const nameSim = dot / (a.len * b.len);
+    const catSim = a.c === b.c ? 1 : 0;
+    const regSim = a.r.some(x => b.r.includes(x)) ? 1 : 0;
+    const numSim = 1 - (Math.abs(a.bayesN - b.bayesN) + Math.abs(a.popN - b.popN)) / 2;
+    return { d: b, s: .35 * nameSim + .25 * catSim + .2 * regSim + .2 * numSim };
+  }).sort((x, y) => y.s - x.s).slice(0, n);
+}
+
+/* ============ 3. GAMBAR (Wikimedia Commons, tanpa API key) ============ */
+// Isi manual bila ingin gambar sendiri: IMAGE_OVERRIDES['Nama Wisata'] = ['url1','url2']
+const IMAGE_OVERRIDES = {};
+const GENERIC = new Set(['pantai', 'taman', 'air', 'terjun', 'bukit', 'gunung', 'candi', 'waduk', 'museum', 'masjid', 'goa', 'telaga', 'alun']);
+const imgCache = JSON.parse((() => { try { return localStorage.getItem('imgs') } catch { return null } })() || '{}');
+const saveImgs = () => { try { localStorage.setItem('imgs', JSON.stringify(imgCache)) } catch { } };
+async function getImages(d) {
+  if (IMAGE_OVERRIDES[d.n]) return IMAGE_OVERRIDES[d.n];
+  if (imgCache[d.id]) return imgCache[d.id];
+  const key = d.t.filter(t => !GENERIC.has(t)), must = key.length ? key : d.t;
+  const q = d.n.replace(/\(.*?\)/g, '') + ' ' + d.r[0].replace(/Kab\.|Kota/, '');
+  const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='
+    + encodeURIComponent(q) + '&prop=imageinfo&iiprop=url|mime&iiurlwidth=800';
+  try {
+    const j = await (await fetch(url)).json();
+    const out = Object.values(j.query?.pages || {}).filter(p => /jpe?g|png|webp/.test(p.imageinfo?.[0].mime || '')
+      && must.some(t => p.title.toLowerCase().includes(t))).map(p => p.imageinfo[0].thumburl).slice(0, 5);
+    imgCache[d.id] = out; saveImgs(); return out;
+  } catch { return []; }
+}
+
+/* ============ 4. UI ============ */
+const $ = id => document.getElementById(id), PAGE = 12;
+const regions = [...new Set(DATA.flatMap(d => d.r))].sort(), cats = [...new Set(DATA.map(d => d.c))].sort();
+$('kab').innerHTML = '<option value="">Semua</option>' + regions.map(r => `<option>${r}</option>`).join('');
+$('cat').innerHTML = '<option value="">Semua</option>' + cats.map(c => `<option>${c}</option>`).join('');
+let shown = PAGE, list = [], charts = {};
+const fmt = n => n == null ? '–' : n.toLocaleString('id-ID');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function recommend() {
+  const q = $('q').value.toLowerCase().trim(), kab = $('kab').value, cat = $('cat').value;
+  const minR = +$('minR').value, minU = +$('minU').value, w = +$('wR').value / 100;
+  $('vR').textContent = minR.toFixed(1); $('vU').textContent = fmt(minU); $('vW').textContent = Math.round(w * 100);
+  list = DATA.filter(d => (!q || (d.n + ' ' + d.a + ' ' + d.c).toLowerCase().includes(q)) && (!kab || d.r.includes(kab))
+    && (!cat || d.c === cat) && (d.rt ?? 0) >= minR && (d.u || 0) >= minU)
+    .map(d => ({ d, s: score(d, w) })).sort((a, b) => b.s - a.s);
+  shown = PAGE; render(); drawKpis(); drawCharts();
+}
+
+function render() {
+  $('count').textContent = `${list.length} wisata cocok`;
+  $('grid').innerHTML = list.slice(0, shown).map(({ d, s }, i) => `
+    <article class="card" tabindex="0" data-id="${d.id}">
+      <div class="ph" data-img="${d.id}"><span class="rank">#${i + 1}</span>memuat gambar…</div>
+      <div class="body"><h4>${esc(d.n)}</h4><div class="meta">${esc(d.k)}</div>
+        <div><span class="tag">${d.c}</span> ${d.rt == null || d.u == null ? '<span class="tag warn">data tidak lengkap</span>' : ''}</div>
+        <div class="stat"><span class="star">★ ${d.rt ?? '–'}</span><span>${fmt(d.u)} ulasan</span>
+          <div class="bar" title="Skor rekomendasi ${(s * 100).toFixed(0)}"><i style="width:${s * 100}%"></i></div></div>
+      </div></article>`).join('') || '<p>Tidak ada wisata yang cocok. Longgarkan filter di panel kiri.</p>';
+  $('more').style.display = shown < list.length ? 'block' : 'none';
+  observer.disconnect(); document.querySelectorAll('.ph[data-img]').forEach(e => observer.observe(e));
+}
+
+const observer = new IntersectionObserver(es => es.forEach(async e => {
+  if (!e.isIntersecting) return; observer.unobserve(e.target);
+  const d = DATA.find(x => x.id == e.target.dataset.img);
+  const imgs = await getImages(d);
+  if (imgs[0]) e.target.insertAdjacentHTML('afterbegin', `<img src="${imgs[0]}" alt="${esc(d.n)}" loading="lazy">`);
+  else e.target.lastChild.textContent = 'gambar belum tersedia';
+}), { rootMargin: '200px' });
+
+function drawKpis() {
+  const L = list.map(x => x.d), r = L.filter(d => d.rt != null);
+  const avg = r.length ? (r.reduce((s, d) => s + d.rt, 0) / r.length).toFixed(2) : '–';
+  $('kpis').innerHTML = [[L.length, 'Wisata'], [new Set(L.flatMap(d => d.r)).size, 'Kabupaten/kota'], [avg, 'Rating rata-rata'],
+  [fmt(L.reduce((s, d) => s + (d.u || 0), 0)), 'Total ulasan']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+function drawCharts() {
+  const L = list.map(x => x.d), cnt = {}; L.forEach(d => cnt[d.c] = (cnt[d.c] || 0) + 1);
+  const g = {}; DATA.forEach(d => d.rt != null && d.r.length == 1 && (g[d.r[0]] ||= []).push(d.rt));
+  const top = Object.entries(g).filter(([, a]) => a.length >= 3).map(([k, a]) => [k, a.reduce((s, x) => s + x, 0) / a.length])
+    .sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const pal = ['#1B8A8F', '#12263A', '#E4572E', '#F2C14E', '#5B9BD5', '#8FBF9F', '#A06CD5', '#C9D6DF', '#7A8B99', '#D98E73', '#3E6B89'];
+  charts.a?.destroy(); charts.b?.destroy();
+  charts.a = new Chart($('c1'), { type: 'doughnut', data: { labels: Object.keys(cnt), datasets: [{ data: Object.values(cnt), backgroundColor: pal }] }, options: { plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } } } });
+  charts.b = new Chart($('c2'), { type: 'bar', data: { labels: top.map(t => t[0]), datasets: [{ data: top.map(t => +t[1].toFixed(2)), backgroundColor: '#1B8A8F' }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min: 4, max: 4.8 } } } });
+}
+
+async function openDetail(id, hero) {
+  const d = DATA.find(x => x.id == id), imgs = await getImages(d), dlg = $('dlg');
+  hero = hero || imgs[0];
+  dlg.innerHTML = `<div class="dh"><button class="x" aria-label="Tutup">×</button>${hero ? `<img id="hero" src="${hero}" alt="${esc(d.n)}">` : '<p style="color:#fff;padding:20px">Gambar belum tersedia. Tambahkan URL di IMAGE_OVERRIDES.</p>'}</div>
+    <div class="thumbs">${imgs.map(u => `<img src="${u}" alt="">`).join('')}</div>
+    <div class="db"><h2>${esc(d.n)}</h2><div class="meta">${esc(d.k)} · ${esc(d.a)}</div>
+      <p><span class="tag">${d.c}</span> <b class="star">★ ${d.rt ?? '–'}</b> dari ${fmt(d.u)} ulasan
+      ${d.v ? '' : '<span class="tag warn">belum diverifikasi</span>'} ${d.m ? `· <a href="${d.m}" target="_blank" rel="noopener">Buka di Google Maps</a>` : ''}</p>
+      <h3>Wisata serupa</h3><div class="sim">${similar(d).map(({ d: b, s }) =>
+    `<div data-id="${b.id}"><b>${esc(b.n)}</b><br><span class="meta">${esc(b.k)} · ★ ${b.rt ?? '–'} · ${(s * 100).toFixed(0)}% mirip</span></div>`).join('')}</div></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('.x')) return $('dlg').close();
+  if (t.matches('.thumbs img')) return $('hero') && ($('hero').src = t.src);
+  const c = t.closest('.card,.sim div'); if (c) openDetail(c.dataset.id);
+  if (t === $('dlg')) $('dlg').close();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card')) openDetail(e.target.dataset.id); });
+$('more').onclick = () => { shown += PAGE; render(); };
+$('reset').onclick = () => { $('q').value = $('kab').value = $('cat').value = ''; $('minR').value = $('minU').value = 0; $('wR').value = 60; recommend(); };
+['q', 'kab', 'cat', 'minR', 'minU', 'wR'].forEach(i => $(i).addEventListener('input', recommend));
+recommend();
+</script>
+</body>
+</html>
